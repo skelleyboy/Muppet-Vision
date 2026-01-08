@@ -1,22 +1,23 @@
-import { useState, useEffect, useCallback, useRef } from "react";
-import { Button } from "@/components/ui/button";
-import { Shuffle } from "lucide-react";
+import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 
 const FACE_COLORS = [
-  { bg: "from-purple-500 to-purple-700", fur: "bg-purple-600", accent: "bg-purple-400" },
-  { bg: "from-blue-500 to-blue-700", fur: "bg-blue-600", accent: "bg-blue-400" },
-  { bg: "from-pink-500 to-pink-700", fur: "bg-pink-600", accent: "bg-pink-400" },
-  { bg: "from-orange-500 to-orange-700", fur: "bg-orange-600", accent: "bg-orange-400" },
-  { bg: "from-green-500 to-green-700", fur: "bg-green-600", accent: "bg-green-400" },
-  { bg: "from-red-500 to-red-700", fur: "bg-red-600", accent: "bg-red-400" },
-  { bg: "from-teal-500 to-teal-700", fur: "bg-teal-600", accent: "bg-teal-400" },
-  { bg: "from-yellow-500 to-yellow-600", fur: "bg-yellow-500", accent: "bg-yellow-300" },
+  { bg: "from-purple-500 to-purple-700" },
+  { bg: "from-blue-500 to-blue-700" },
+  { bg: "from-pink-500 to-pink-700" },
+  { bg: "from-orange-500 to-orange-700" },
+  { bg: "from-green-500 to-green-700" },
+  { bg: "from-red-500 to-red-700" },
+  { bg: "from-teal-500 to-teal-700" },
+  { bg: "from-yellow-500 to-yellow-600" },
+  { bg: "from-indigo-500 to-indigo-700" },
+  { bg: "from-cyan-400 to-cyan-600" },
 ];
 
 const EYE_STYLES = [
   { size: "w-[30vmin] h-[30vmin]", pupilSize: "w-[50%] h-[50%]" },
   { size: "w-[35vmin] h-[25vmin]", pupilSize: "w-[40%] h-[55%]" },
   { size: "w-[28vmin] h-[32vmin]", pupilSize: "w-[45%] h-[45%]" },
+  { size: "w-[32vmin] h-[28vmin]", pupilSize: "w-[48%] h-[48%]" },
 ];
 
 const MOUTH_STYLES = ["wide-smile", "fangs", "open", "silly"] as const;
@@ -24,10 +25,14 @@ const MOUTH_STYLES = ["wide-smile", "fangs", "open", "silly"] as const;
 export default function Home() {
   const [mousePos, setMousePos] = useState({ x: 0.5, y: 0.5 });
   const [isBlinking, setIsBlinking] = useState(false);
-  const [colorIndex, setColorIndex] = useState(0);
-  const [eyeStyleIndex, setEyeStyleIndex] = useState(0);
-  const [mouthStyle, setMouthStyle] = useState<typeof MOUTH_STYLES[number]>("fangs");
+  const [mouthOpen, setMouthOpen] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  const { colorIndex, eyeStyleIndex, mouthStyle } = useMemo(() => ({
+    colorIndex: Math.floor(Math.random() * FACE_COLORS.length),
+    eyeStyleIndex: Math.floor(Math.random() * EYE_STYLES.length),
+    mouthStyle: MOUTH_STYLES[Math.floor(Math.random() * MOUTH_STYLES.length)],
+  }), []);
 
   const handleMouseMove = useCallback((e: MouseEvent) => {
     if (containerRef.current) {
@@ -65,11 +70,31 @@ export default function Home() {
     return () => clearInterval(blinkInterval);
   }, []);
 
-  const randomize = () => {
-    setColorIndex(Math.floor(Math.random() * FACE_COLORS.length));
-    setEyeStyleIndex(Math.floor(Math.random() * EYE_STYLES.length));
-    setMouthStyle(MOUTH_STYLES[Math.floor(Math.random() * MOUTH_STYLES.length)]);
-  };
+  useEffect(() => {
+    let timeoutId: ReturnType<typeof setTimeout>;
+    
+    const animateMouth = () => {
+      const talkDuration = 500 + Math.random() * 1500;
+      const startTime = Date.now();
+      
+      const animate = () => {
+        const elapsed = Date.now() - startTime;
+        if (elapsed < talkDuration) {
+          setMouthOpen(Math.sin(elapsed / 50) * 0.5 + 0.5);
+          requestAnimationFrame(animate);
+        } else {
+          setMouthOpen(0);
+          timeoutId = setTimeout(animateMouth, 1000 + Math.random() * 3000);
+        }
+      };
+      
+      animate();
+    };
+    
+    timeoutId = setTimeout(animateMouth, 500 + Math.random() * 1000);
+    
+    return () => clearTimeout(timeoutId);
+  }, []);
 
   const calculatePupilPosition = (eyeX: number) => {
     const dx = mousePos.x - eyeX;
@@ -87,34 +112,37 @@ export default function Home() {
   const currentEyeStyle = EYE_STYLES[eyeStyleIndex];
 
   const renderMouth = () => {
+    const openAmount = 30 + mouthOpen * 40;
+    
     switch (mouthStyle) {
       case "wide-smile":
         return (
           <svg viewBox="0 0 200 100" className="w-[40vmin] h-[20vmin]">
             <path
-              d="M 20 30 Q 100 120 180 30"
+              d={`M 20 30 Q 100 ${30 + openAmount} 180 30`}
               fill="#1a1a1a"
               stroke="#0a0a0a"
               strokeWidth="4"
             />
-            <path
-              d="M 20 30 Q 100 60 180 30"
-              fill="#ff6b8a"
-            />
+            {mouthOpen > 0.3 && (
+              <ellipse cx="100" cy={45 + openAmount * 0.3} rx="30" ry={10 + mouthOpen * 15} fill="#ff6b8a" />
+            )}
           </svg>
         );
       case "fangs":
         return (
           <svg viewBox="0 0 200 120" className="w-[40vmin] h-[22vmin]">
             <path
-              d="M 15 35 Q 100 130 185 35"
+              d={`M 15 35 Q 100 ${35 + openAmount} 185 35`}
               fill="#2a0a0a"
               stroke="#1a0505"
               strokeWidth="3"
             />
             <polygon points="35,35 50,70 65,35" fill="white" />
             <polygon points="135,35 150,70 165,35" fill="white" />
-            <ellipse cx="100" cy="85" rx="40" ry="20" fill="#ff5577" />
+            {mouthOpen > 0.2 && (
+              <ellipse cx="100" cy={55 + openAmount * 0.4} rx="35" ry={15 + mouthOpen * 10} fill="#ff5577" />
+            )}
           </svg>
         );
       case "open":
@@ -124,31 +152,31 @@ export default function Home() {
               cx="100"
               cy="60"
               rx="70"
-              ry="50"
+              ry={30 + mouthOpen * 25}
               fill="#1a0505"
               stroke="#0a0a0a"
               strokeWidth="4"
             />
-            <ellipse cx="100" cy="80" rx="35" ry="25" fill="#ff6688" />
-            <rect x="40" y="20" width="15" height="20" rx="3" fill="white" />
-            <rect x="60" y="18" width="15" height="24" rx="3" fill="white" />
-            <rect x="80" y="16" width="15" height="26" rx="3" fill="white" />
-            <rect x="105" y="16" width="15" height="26" rx="3" fill="white" />
-            <rect x="125" y="18" width="15" height="24" rx="3" fill="white" />
-            <rect x="145" y="20" width="15" height="20" rx="3" fill="white" />
+            <ellipse cx="100" cy={65 + mouthOpen * 15} rx="30" ry={15 + mouthOpen * 12} fill="#ff6688" />
+            <rect x="40" y="20" width="15" height="18" rx="3" fill="white" />
+            <rect x="60" y="18" width="15" height="22" rx="3" fill="white" />
+            <rect x="80" y="16" width="15" height="24" rx="3" fill="white" />
+            <rect x="105" y="16" width="15" height="24" rx="3" fill="white" />
+            <rect x="125" y="18" width="15" height="22" rx="3" fill="white" />
+            <rect x="145" y="20" width="15" height="18" rx="3" fill="white" />
           </svg>
         );
       case "silly":
         return (
           <svg viewBox="0 0 200 100" className="w-[35vmin] h-[18vmin]">
             <path
-              d="M 30 50 Q 60 20 100 50 Q 140 80 170 50"
+              d={`M 30 ${50 - mouthOpen * 10} Q 60 ${20 + mouthOpen * 20} 100 ${50 + mouthOpen * 10} Q 140 ${80 - mouthOpen * 10} 170 ${50 - mouthOpen * 5}`}
               fill="none"
               stroke="#1a0505"
               strokeWidth="12"
               strokeLinecap="round"
             />
-            <ellipse cx="170" cy="50" rx="15" ry="20" fill="#ff6688" />
+            <ellipse cx="170" cy={50 - mouthOpen * 5} rx={15 + mouthOpen * 5} ry={20 + mouthOpen * 8} fill="#ff6688" />
           </svg>
         );
       default:
@@ -162,7 +190,7 @@ export default function Home() {
       className="w-screen h-screen bg-black overflow-hidden cursor-none flex flex-col items-center justify-center relative"
       data-testid="muppet-container"
     >
-      <div className={`absolute inset-0 bg-gradient-to-b ${currentColor.bg} opacity-20`} />
+      <div className={`absolute inset-0 bg-gradient-to-b ${currentColor.bg} opacity-15`} />
 
       <div className="flex items-center justify-center gap-[4vw] mb-[2vh]">
         <div
@@ -213,17 +241,6 @@ export default function Home() {
       <div className="mt-[2vh]" data-testid="mouth">
         {renderMouth()}
       </div>
-
-      <Button
-        onClick={randomize}
-        size="lg"
-        variant="outline"
-        className="absolute bottom-6 right-6 bg-white/10 border-white/30 text-white backdrop-blur-sm"
-        data-testid="button-randomize"
-      >
-        <Shuffle className="w-5 h-5 mr-2" />
-        Randomize
-      </Button>
     </div>
   );
 }
