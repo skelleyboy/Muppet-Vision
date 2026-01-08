@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 
 const FACE_COLORS = [
   { bg: "from-purple-500 to-purple-700" },
@@ -23,10 +23,9 @@ const EYE_STYLES = [
 const MOUTH_STYLES = ["wide-smile", "fangs", "open", "silly"] as const;
 
 export default function Home() {
-  const [mousePos, setMousePos] = useState({ x: 0.5, y: 0.5 });
+  const [lookTarget, setLookTarget] = useState({ x: 0.5, y: 0.5 });
   const [isBlinking, setIsBlinking] = useState(false);
   const [mouthOpen, setMouthOpen] = useState(0);
-  const containerRef = useRef<HTMLDivElement>(null);
 
   const { colorIndex, eyeStyleIndex, mouthStyle } = useMemo(() => ({
     colorIndex: Math.floor(Math.random() * FACE_COLORS.length),
@@ -34,32 +33,18 @@ export default function Home() {
     mouthStyle: MOUTH_STYLES[Math.floor(Math.random() * MOUTH_STYLES.length)],
   }), []);
 
-  const handleMouseMove = useCallback((e: MouseEvent) => {
-    if (containerRef.current) {
-      const rect = containerRef.current.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width;
-      const y = (e.clientY - rect.top) / rect.height;
-      setMousePos({ x: Math.max(0, Math.min(1, x)), y: Math.max(0, Math.min(1, y)) });
-    }
-  }, []);
-
-  const handleMouseLeave = useCallback(() => {
-    setMousePos({ x: 0.5, y: 0.5 });
-    setIsBlinking(true);
-    setTimeout(() => setIsBlinking(false), 150);
-  }, []);
-
   useEffect(() => {
-    const container = containerRef.current;
-    if (container) {
-      container.addEventListener("mousemove", handleMouseMove);
-      container.addEventListener("mouseleave", handleMouseLeave);
-      return () => {
-        container.removeEventListener("mousemove", handleMouseMove);
-        container.removeEventListener("mouseleave", handleMouseLeave);
-      };
-    }
-  }, [handleMouseMove, handleMouseLeave]);
+    const lookAround = () => {
+      const newX = 0.2 + Math.random() * 0.6;
+      const newY = 0.3 + Math.random() * 0.4;
+      setLookTarget({ x: newX, y: newY });
+    };
+
+    const interval = setInterval(lookAround, 800 + Math.random() * 2000);
+    lookAround();
+
+    return () => clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     const blinkInterval = setInterval(() => {
@@ -97,8 +82,8 @@ export default function Home() {
   }, []);
 
   const calculatePupilPosition = (eyeX: number) => {
-    const dx = mousePos.x - eyeX;
-    const dy = mousePos.y - 0.4;
+    const dx = lookTarget.x - eyeX;
+    const dy = lookTarget.y - 0.4;
     const maxOffset = 20;
     const offsetX = dx * maxOffset * 2.5;
     const offsetY = dy * maxOffset * 2;
@@ -186,7 +171,6 @@ export default function Home() {
 
   return (
     <div
-      ref={containerRef}
       className="w-screen h-screen bg-black overflow-hidden cursor-none flex flex-col items-center justify-center relative"
       data-testid="muppet-container"
     >
