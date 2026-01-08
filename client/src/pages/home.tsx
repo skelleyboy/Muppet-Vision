@@ -20,6 +20,17 @@ const EYE_STYLES = [
   { size: "w-[32vmin] h-[28vmin]", pupilSize: "w-[48%] h-[48%]" },
 ];
 
+const MOUTH_TYPES = [
+  "buck-teeth",
+  "vampire",
+  "goofy-grin",
+  "missing-tooth",
+  "overbite", 
+  "big-smile",
+  "wonky",
+  "dracula",
+] as const;
+
 export default function Home() {
   const [lookTarget, setLookTarget] = useState({ x: 0.5, y: 0.5 });
   const [currentLook, setCurrentLook] = useState({ x: 0.5, y: 0.5 });
@@ -27,9 +38,10 @@ export default function Home() {
   const [mouthOpen, setMouthOpen] = useState(0);
   const [eyeSquash, setEyeSquash] = useState(1);
 
-  const { colorIndex, eyeStyleIndex } = useMemo(() => ({
+  const { colorIndex, eyeStyleIndex, mouthType } = useMemo(() => ({
     colorIndex: Math.floor(Math.random() * FACE_COLORS.length),
     eyeStyleIndex: Math.floor(Math.random() * EYE_STYLES.length),
+    mouthType: MOUTH_TYPES[Math.floor(Math.random() * MOUTH_TYPES.length)],
   }), []);
 
   useEffect(() => {
@@ -115,7 +127,179 @@ export default function Home() {
   const currentColor = FACE_COLORS[colorIndex];
   const currentEyeStyle = EYE_STYLES[eyeStyleIndex];
 
-  const mouthHeight = 20 + mouthOpen * 35;
+  const mouthHeight = 18 + mouthOpen * 40;
+
+  const renderMouth = () => {
+    const baseY = 45;
+    
+    switch (mouthType) {
+      case "buck-teeth":
+        return (
+          <svg viewBox="0 0 200 100" className="w-[38vmin] h-[20vmin]" style={{ filter: "drop-shadow(0 10px 25px rgba(0,0,0,0.6))" }}>
+            <defs>
+              <radialGradient id="mouth1" cx="50%" cy="20%" r="80%">
+                <stop offset="0%" stopColor="#200808" />
+                <stop offset="100%" stopColor="#000000" />
+              </radialGradient>
+              <linearGradient id="tooth1" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#ffffff" />
+                <stop offset="100%" stopColor="#e0e0e0" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="100" cy={baseY} rx="70" ry={mouthHeight} fill="url(#mouth1)" stroke="#1a0808" strokeWidth="4" />
+            <rect x="75" y={baseY - mouthHeight + 5} width="22" height={Math.min(35, mouthHeight * 1.2)} rx="4" fill="url(#tooth1)" />
+            <rect x="103" y={baseY - mouthHeight + 5} width="22" height={Math.min(35, mouthHeight * 1.2)} rx="4" fill="url(#tooth1)" />
+          </svg>
+        );
+      
+      case "vampire":
+        return (
+          <svg viewBox="0 0 200 100" className="w-[38vmin] h-[20vmin]" style={{ filter: "drop-shadow(0 10px 25px rgba(0,0,0,0.6))" }}>
+            <defs>
+              <radialGradient id="mouth2" cx="50%" cy="20%" r="80%">
+                <stop offset="0%" stopColor="#200808" />
+                <stop offset="100%" stopColor="#000000" />
+              </radialGradient>
+              <linearGradient id="fang" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#ffffff" />
+                <stop offset="100%" stopColor="#dddddd" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="100" cy={baseY} rx="65" ry={mouthHeight} fill="url(#mouth2)" stroke="#1a0808" strokeWidth="4" />
+            <polygon points={`45,${baseY - mouthHeight + 8} 55,${baseY - mouthHeight + 8} 50,${baseY - mouthHeight + 8 + Math.min(40, mouthHeight * 1.5)}`} fill="url(#fang)" />
+            <polygon points={`145,${baseY - mouthHeight + 8} 155,${baseY - mouthHeight + 8} 150,${baseY - mouthHeight + 8 + Math.min(40, mouthHeight * 1.5)}`} fill="url(#fang)" />
+          </svg>
+        );
+      
+      case "goofy-grin":
+        return (
+          <svg viewBox="0 0 200 100" className="w-[40vmin] h-[22vmin]" style={{ filter: "drop-shadow(0 10px 25px rgba(0,0,0,0.6))" }}>
+            <defs>
+              <radialGradient id="mouth3" cx="50%" cy="20%" r="80%">
+                <stop offset="0%" stopColor="#200808" />
+                <stop offset="100%" stopColor="#000000" />
+              </radialGradient>
+              <linearGradient id="tooth3" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#ffffff" />
+                <stop offset="100%" stopColor="#e8e8e8" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="100" cy={baseY} rx="80" ry={mouthHeight} fill="url(#mouth3)" stroke="#1a0808" strokeWidth="4" />
+            {[30, 50, 70, 90, 110, 130, 150].map((x, i) => (
+              <rect key={i} x={x} y={baseY - mouthHeight + 4} width="14" height={Math.min(18 + (i % 2) * 6, mouthHeight * 0.8)} rx="3" fill="url(#tooth3)" />
+            ))}
+          </svg>
+        );
+      
+      case "missing-tooth":
+        return (
+          <svg viewBox="0 0 200 100" className="w-[38vmin] h-[20vmin]" style={{ filter: "drop-shadow(0 10px 25px rgba(0,0,0,0.6))" }}>
+            <defs>
+              <radialGradient id="mouth4" cx="50%" cy="20%" r="80%">
+                <stop offset="0%" stopColor="#200808" />
+                <stop offset="100%" stopColor="#000000" />
+              </radialGradient>
+              <linearGradient id="tooth4" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#ffffff" />
+                <stop offset="100%" stopColor="#e0e0e0" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="100" cy={baseY} rx="70" ry={mouthHeight} fill="url(#mouth4)" stroke="#1a0808" strokeWidth="4" />
+            <rect x="45" y={baseY - mouthHeight + 4} width="16" height={Math.min(22, mouthHeight * 0.9)} rx="3" fill="url(#tooth4)" />
+            <rect x="65" y={baseY - mouthHeight + 4} width="16" height={Math.min(24, mouthHeight * 0.95)} rx="3" fill="url(#tooth4)" />
+            <rect x="120" y={baseY - mouthHeight + 4} width="16" height={Math.min(24, mouthHeight * 0.95)} rx="3" fill="url(#tooth4)" />
+            <rect x="140" y={baseY - mouthHeight + 4} width="16" height={Math.min(22, mouthHeight * 0.9)} rx="3" fill="url(#tooth4)" />
+          </svg>
+        );
+      
+      case "overbite":
+        return (
+          <svg viewBox="0 0 200 100" className="w-[36vmin] h-[20vmin]" style={{ filter: "drop-shadow(0 10px 25px rgba(0,0,0,0.6))" }}>
+            <defs>
+              <radialGradient id="mouth5" cx="50%" cy="20%" r="80%">
+                <stop offset="0%" stopColor="#200808" />
+                <stop offset="100%" stopColor="#000000" />
+              </radialGradient>
+              <linearGradient id="tooth5" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#ffffff" />
+                <stop offset="100%" stopColor="#e0e0e0" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="100" cy={baseY} rx="60" ry={mouthHeight} fill="url(#mouth5)" stroke="#1a0808" strokeWidth="4" />
+            {[55, 72, 89, 106, 123].map((x, i) => (
+              <rect key={i} x={x} y={baseY - mouthHeight + 3} width="13" height={Math.min(30 + i * 2 - Math.abs(i - 2) * 4, mouthHeight * 1.3)} rx="3" fill="url(#tooth5)" />
+            ))}
+          </svg>
+        );
+      
+      case "big-smile":
+        return (
+          <svg viewBox="0 0 200 100" className="w-[42vmin] h-[22vmin]" style={{ filter: "drop-shadow(0 10px 25px rgba(0,0,0,0.6))" }}>
+            <defs>
+              <radialGradient id="mouth6" cx="50%" cy="20%" r="80%">
+                <stop offset="0%" stopColor="#200808" />
+                <stop offset="100%" stopColor="#000000" />
+              </radialGradient>
+              <linearGradient id="tooth6" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#ffffff" />
+                <stop offset="100%" stopColor="#f0f0f0" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="100" cy={baseY} rx="85" ry={mouthHeight} fill="url(#mouth6)" stroke="#1a0808" strokeWidth="5" />
+            {[25, 42, 59, 76, 93, 110, 127, 144, 161].map((x, i) => (
+              <rect key={i} x={x} y={baseY - mouthHeight + 4} width="13" height={Math.min(16, mouthHeight * 0.7)} rx="2" fill="url(#tooth6)" />
+            ))}
+          </svg>
+        );
+      
+      case "wonky":
+        return (
+          <svg viewBox="0 0 200 100" className="w-[38vmin] h-[20vmin]" style={{ filter: "drop-shadow(0 10px 25px rgba(0,0,0,0.6))" }}>
+            <defs>
+              <radialGradient id="mouth7" cx="50%" cy="20%" r="80%">
+                <stop offset="0%" stopColor="#200808" />
+                <stop offset="100%" stopColor="#000000" />
+              </radialGradient>
+              <linearGradient id="tooth7" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#ffffff" />
+                <stop offset="100%" stopColor="#e0e0e0" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="100" cy={baseY} rx="70" ry={mouthHeight} fill="url(#mouth7)" stroke="#1a0808" strokeWidth="4" />
+            <rect x="50" y={baseY - mouthHeight + 6} width="14" height={Math.min(18, mouthHeight * 0.75)} rx="2" fill="url(#tooth7)" transform="rotate(-10 57 30)" />
+            <rect x="70" y={baseY - mouthHeight + 3} width="16" height={Math.min(28, mouthHeight * 1.1)} rx="3" fill="url(#tooth7)" transform="rotate(5 78 30)" />
+            <rect x="95" y={baseY - mouthHeight + 8} width="12" height={Math.min(14, mouthHeight * 0.6)} rx="2" fill="url(#tooth7)" />
+            <rect x="115" y={baseY - mouthHeight + 4} width="15" height={Math.min(24, mouthHeight * 0.95)} rx="3" fill="url(#tooth7)" transform="rotate(-8 122 30)" />
+            <rect x="138" y={baseY - mouthHeight + 7} width="13" height={Math.min(16, mouthHeight * 0.65)} rx="2" fill="url(#tooth7)" transform="rotate(12 144 30)" />
+          </svg>
+        );
+      
+      case "dracula":
+        return (
+          <svg viewBox="0 0 200 100" className="w-[38vmin] h-[20vmin]" style={{ filter: "drop-shadow(0 10px 25px rgba(0,0,0,0.6))" }}>
+            <defs>
+              <radialGradient id="mouth8" cx="50%" cy="20%" r="80%">
+                <stop offset="0%" stopColor="#300808" />
+                <stop offset="100%" stopColor="#000000" />
+              </radialGradient>
+              <linearGradient id="fang8" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#ffffff" />
+                <stop offset="100%" stopColor="#dddddd" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="100" cy={baseY} rx="70" ry={mouthHeight} fill="url(#mouth8)" stroke="#2a0808" strokeWidth="4" />
+            {[45, 62, 79, 96, 113, 130].map((x, i) => (
+              <rect key={i} x={x} y={baseY - mouthHeight + 4} width="12" height={Math.min(14, mouthHeight * 0.6)} rx="2" fill="url(#fang8)" />
+            ))}
+            <polygon points={`55,${baseY - mouthHeight + 4} 67,${baseY - mouthHeight + 4} 61,${baseY - mouthHeight + 4 + Math.min(45, mouthHeight * 1.8)}`} fill="url(#fang8)" />
+            <polygon points={`133,${baseY - mouthHeight + 4} 145,${baseY - mouthHeight + 4} 139,${baseY - mouthHeight + 4 + Math.min(45, mouthHeight * 1.8)}`} fill="url(#fang8)" />
+          </svg>
+        );
+      
+      default:
+        return null;
+    }
+  };
 
   const Eye = ({ pupilPos, testId }: { pupilPos: { x: number; y: number }; testId: string }) => (
     <div
@@ -223,55 +407,7 @@ export default function Home() {
       </div>
 
       <div className="mt-[1vh]" data-testid="mouth">
-        <svg 
-          viewBox="0 0 200 80" 
-          className="w-[35vmin] h-[18vmin]"
-          style={{ 
-            filter: "drop-shadow(0 10px 25px rgba(0,0,0,0.6))",
-          }}
-        >
-          <defs>
-            <linearGradient id="mouthInterior" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#1a0808" />
-              <stop offset="50%" stopColor="#0a0202" />
-              <stop offset="100%" stopColor="#000000" />
-            </linearGradient>
-            <linearGradient id="lipTop" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#2a1515" />
-              <stop offset="100%" stopColor="#1a0a0a" />
-            </linearGradient>
-            <radialGradient id="mouthDepth" cx="50%" cy="20%" r="80%">
-              <stop offset="0%" stopColor="#150505" />
-              <stop offset="100%" stopColor="#000000" />
-            </radialGradient>
-          </defs>
-          
-          <ellipse
-            cx="100"
-            cy="40"
-            rx="75"
-            ry={mouthHeight}
-            fill="url(#mouthDepth)"
-          />
-          
-          <ellipse
-            cx="100"
-            cy="40"
-            rx="75"
-            ry={mouthHeight}
-            fill="none"
-            stroke="url(#lipTop)"
-            strokeWidth="6"
-          />
-          
-          <ellipse
-            cx="100"
-            cy={38 - mouthHeight * 0.1}
-            rx="65"
-            ry={Math.max(3, mouthHeight * 0.15)}
-            fill="rgba(255,255,255,0.03)"
-          />
-        </svg>
+        {renderMouth()}
       </div>
     </div>
   );
